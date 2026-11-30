@@ -1,6 +1,6 @@
 {
   "name": "xunjian-desktop",
-  "version": "50.4.6",
+  "version": "50.5.0",
   "description": "巡检缺陷命名分类工具桌面版",
   "author": "Xunjian Desktop",
   "private": true,
@@ -26,7 +26,7 @@
   },
   "build": {
     "appId": "local.xunjian.desktop",
-    "productName": "巡检缺陷工具-芜湖",
+    "productName": "巡检缺陷工具",
     "asar": true,
     "directories": {
       "output": "dist",
@@ -46,7 +46,7 @@
         }
       ],
       "icon": "app/icon.ico",
-      "artifactName": "Xunjian-Wuhu-Setup-${version}-${arch}.${ext}",
+      "artifactName": "Xunjian-Setup-${version}-${arch}.${ext}",
       "signExecutable": false
     },
     "nsis": {
@@ -55,7 +55,7 @@
       "perMachine": false,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
-      "shortcutName": "巡检缺陷工具-芜湖",
+      "shortcutName": "巡检缺陷工具",
       "installerIcon": "app/icon.ico",
       "uninstallerIcon": "app/icon.ico",
       "include": "build/installer.nsh",

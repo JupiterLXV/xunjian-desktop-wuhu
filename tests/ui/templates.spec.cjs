@@ -31,7 +31,7 @@ test('dynamic templates: all 147 labels, new categories, selection, triple save,
   await importData(template);await check(template.defectDict);expect(await page.locator('#sideScroll .def-item').count()).toBe(147);
   // Use real mouse coordinates transformed from original pixels, then the real save button.
   const points=await page.evaluate(()=>{const v=__templateTest.state.view,r=document.getElementById('overlayCanvas').getBoundingClientRect();return [200,350].map(n=>({x:r.left+v.cx+v.panX+(n*v.s-v.cx)*v.zoom,y:r.top+v.cy+v.panY+(n*v.s-v.cy)*v.zoom}));});await page.mouse.move(points[0].x,points[0].y);await page.mouse.down();await page.mouse.move(points[1].x,points[1].y,{steps:5});await page.mouse.up();
-  const defaults=new Set(require('../../app/wuhu-rules.json').map(require('../../app/wuhu-core.js').tag));
+  const defaults=new Set(require('../../app/default-rules.json').map(require('../../app/inspection-core.js').tag));
   for(const cat of ['绝缘子','通道','变压器','线夹','横担']){
    const tag=template.defectDict[cat].find(t=>!defaults.has(t));expect(tag).toBeTruthy();await page.locator('#sideScroll .def-item[data-text='+JSON.stringify(tag)+']').click();await expect.poll(()=>page.evaluate(()=>__templateTest.name().appended[0])).toBe(tag);
    const name=await page.evaluate(()=>__templateTest.name().full);expect(name).toBe('10kV测试线-主线-#001-'+tag.slice(1)+'.jpg');await save();

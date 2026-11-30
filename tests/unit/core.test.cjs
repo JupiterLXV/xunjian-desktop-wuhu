@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const core=require('../../app/wuhu-core.js'),rules=require('../../app/wuhu-rules.json');
+const core=require('../../app/inspection-core.js'),rules=require('../../app/default-rules.json');
 test('T01–03: all canonical rules, duplicate severities and UI-only notes match the guide',()=>{
  const table=fs.readFileSync('docs/IMPLEMENTATION_GUIDE_v1.0.md','utf8').split('\n').filter(s=>s.startsWith('| ')).map(s=>s.split('|').slice(1,-1).map(v=>v.trim())).filter(c=>c.length===4&&['一般','严重','危急'].includes(c[2]));
  assert.deepEqual(rules,table.map(([component,description,severity,note])=>({...{component,description,severity},...(note==='—'?{}:{note})})));

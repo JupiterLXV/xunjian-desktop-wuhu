@@ -4,10 +4,10 @@
     if (window.desktopAPI) {
       const result = await desktopAPI.invoke('defect-rules');
       if (!result.ok) throw new Error(result.error.message);
-      window.WuhuRules = result.value;
-    } else window.WuhuRules = await (await fetch('wuhu-rules.json')).json();
-    if (!Array.isArray(WuhuRules) || !WuhuRules.length) throw new Error('默认缺陷规则配置无效');
-    for (const src of ['renderer.js', 'desktop-ui.js']) await new Promise((resolve, reject) => {
+      window.DefaultRules = result.value;
+    } else window.DefaultRules = await (await fetch('default-rules.json')).json();
+    if (!Array.isArray(DefaultRules) || !DefaultRules.length) throw new Error('默认缺陷规则配置无效');
+    for (const src of ['renderer.js', 'desktop-ui.js', 'naming-ui.js']) await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src; script.onload = resolve; script.onerror = () => reject(new Error('无法加载 ' + src));
       document.body.appendChild(script);

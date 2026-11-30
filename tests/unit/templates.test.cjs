@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const core=require('../../app/wuhu-core.js'),template=require('../fixtures/imported-template-147.json');
+const core=require('../../app/inspection-core.js'),template=require('../fixtures/imported-template-147.json');
 test('all 26 imported categories and 147 rules supply their own rendering and filename fields',()=>{
- const dict=core.templateDictionary(template.defectDict),rules=core.templateRules(dict,new Set(template.criticalDefects),require('../../app/wuhu-rules.json'));
+ const dict=core.templateDictionary(template.defectDict),rules=core.templateRules(dict,new Set(template.criticalDefects),require('../../app/default-rules.json'));
  assert.equal(Object.keys(dict).length,26);assert.equal(rules.size,147);
  for(const [category,tags]of Object.entries(dict))for(const tag of tags){const r=rules.get(tag);assert.ok(r,tag);assert.equal(core.tag(r),tag);assert.ok(core.filename({line:'10kV测试线',branch:'主线',pole:'#001'},r).endsWith(tag.slice(1)+'.jpg'));}
  assert.equal(rules.get(template.defectDict['线夹'][0]).component,'线夹');

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const core=require('../../app/wuhu-core.js'),blocks=require('../source-blocks.cjs');
+const core=require('../../app/inspection-core.js'),blocks=require('../source-blocks.cjs');
 test('inserted poles retain + and leading zeros across local, UNC and selected-root paths and six-field names',()=>{
  for(const pole of ['#088+1','#088+2','#088+3','#088+10','88+1','88+2','#088','#088-1','#088_2','#088~3','#088A','#088+1号杆']){
   const expected={line:'10kV测试线',branch:'主线',pole,valid:true};

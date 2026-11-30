@@ -8,7 +8,7 @@ const {WineVmManager}=require('app-builder-lib/out/vm/WineVm');
 const {UninstallerReader}=require('app-builder-lib/out/targets/nsis/nsisUtil');
 const config=require('../package.json').build;
 const original=WineVmManager.prototype.exec;
-const expected=path.resolve('dist','Xunjian-Wuhu-Setup-'+require('../package.json').version+'-x64.exe');
+const expected=path.resolve('dist','Xunjian-Setup-'+require('../package.json').version+'-x64.exe');
 WineVmManager.prototype.exec=async function(file,args,options){
   if(path.resolve(file)!==expected||args.length)throw Error('Unexpected Windows execution request during cross build');
   const output=path.join(path.dirname(file),path.basename(file,'exe')+'__uninstaller.exe');

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
-const core=require('../../app/wuhu-core.js'),blocks=require('../source-blocks.cjs'),{FileService}=require('../../app/fs-service.cjs');
+const core=require('../../app/inspection-core.js'),blocks=require('../source-blocks.cjs'),{FileService}=require('../../app/fs-service.cjs');
 test('50.4.1: reproduce the 50.4.0 empty display binding, retain virtual-tree algorithm, and restore real photo labels',async()=>{
  const old=require('../../docs/5040-parser-baseline.json'),next=await fs.readFile('app/renderer.js','utf8'),fake=()=>({line:'10kV测试线',branch:'主线',pole:'#001',valid:true});
  const oldParse=vm.runInNewContext('('+old.parseFunction+')',{sourceLocation62:fake});
@@ -16,5 +16,5 @@ test('50.4.1: arbitrary real branch names and full UNC paths do not depend on ca
 });
 test('50.4.1: ICO is a conversion of the original logo and window/installer identities agree',async()=>{
  const R=await import('resedit'),icons=R.Data.IconFile.from(await fs.readFile('app/icon.ico'));assert.deepEqual(icons.icons.map(i=>i.data.width),[16,24,32,48,64,128,256]);
- const p=require('../../package.json'),main=await fs.readFile('app/main.cjs','utf8');assert.equal(p.version,'50.4.6');assert.equal(p.build.appId,'local.xunjian.desktop');assert.equal(p.build.win.signExecutable,false);assert.notEqual(p.build.win.signAndEditExecutable,false);assert.equal(p.build.win.icon,p.build.nsis.installerIcon);assert.equal(p.build.win.icon,p.build.nsis.uninstallerIcon);assert.doesNotMatch(main,/win\.setAppDetails\(/);assert.match(main,/app\.setAppUserModelId\('local.xunjian.desktop'\)/);
+ const p=require('../../package.json'),main=await fs.readFile('app/main.cjs','utf8');assert.equal(p.version,'50.5.0');assert.equal(p.build.appId,'local.xunjian.desktop');assert.equal(p.build.win.signExecutable,false);assert.notEqual(p.build.win.signAndEditExecutable,false);assert.equal(p.build.win.icon,p.build.nsis.installerIcon);assert.equal(p.build.win.icon,p.build.nsis.uninstallerIcon);assert.doesNotMatch(main,/win\.setAppDetails\(/);assert.match(main,/app\.setAppUserModelId\('local.xunjian.desktop'\)/);
 });

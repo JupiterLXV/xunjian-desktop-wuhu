@@ -15,7 +15,7 @@ app.whenReady().then(async()=>{
  });
  ipcMain.handle('desktop:request',async(_event,op,args={})=>{try{
   let value;
-  if(op==='defect-rules')value=JSON.parse(await fs.readFile(path.join(__dirname,'../../app/wuhu-rules.json'),'utf8'));
+  if(op==='defect-rules')value=JSON.parse(await fs.readFile(path.join(__dirname,'../../app/default-rules.json'),'utf8'));
   else if(op==='pick')value=await service.grant(op&&args.id?.includes('output')?global.testOutput:global.testInput);
   else value=await service.call(op,args);
   return {ok:true,value};

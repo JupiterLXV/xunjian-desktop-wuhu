@@ -1,7 +1,7 @@
 name: Windows installer
 on:
   push:
-    branches: [main, ui-simplify-5046]
+    branches: [main, custom-naming-5050]
     paths-ignore: ['docs/**', 'README.md', 'CHANGELOG.md']
   workflow_dispatch:
 permissions:
@@ -45,26 +45,26 @@ jobs:
       - name: Verify packaged application, original logo and checksums
         run: |
           node scripts/build-manifest.cjs
-          node scripts/verify-icons.cjs "dist/win-unpacked/巡检缺陷工具-芜湖.exe" "dist/Xunjian-Wuhu-Setup-50.4.6-x64.exe"
+          node -e "const p=require('./package.json');require('./scripts/verify-icons.cjs').verifyIcons(['dist/win-unpacked/'+p.build.productName+'.exe','dist/Xunjian-Setup-'+p.version+'-x64.exe']).then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1})"
       - name: Download previous installer for profile-preservation upgrade test
-        if: github.ref_name == 'ui-simplify-5046'
+        if: github.ref_name == 'custom-naming-5050'
         uses: actions/download-artifact@v4
         with:
           name: Xunjian-Wuhu-Windows-x64
-          run-id: 45730576420
+          run-id: 45735089888
           github-token: ${{ github.token }}
           path: upgrade-baseline
       - name: Verify application rename preserves the existing default profile
-        if: github.ref_name == 'ui-simplify-5046'
+        if: github.ref_name == 'custom-naming-5050'
         run: node scripts/test-rename-upgrade.cjs
       - name: Install and start the packaged program on Windows
         run: npm run test:installed
       - name: Upload installer and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: Xunjian-Wuhu-Windows-x64
+          name: Xunjian-Windows-x64
           path: |
-            dist/Xunjian-Wuhu-Setup-*.exe
+            dist/Xunjian-Setup-*.exe
             dist/build-manifest.json
             dist/SHA256SUMS.txt
           if-no-files-found: error

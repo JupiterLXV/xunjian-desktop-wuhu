@@ -13,18 +13,22 @@
 
   var KEY_THEME = 'xunjian_theme';
   var KEY_NO_PROMPT = 'xunjian_no_prompt';
-  var KEY_DEFECT_DICT = 'xunjian_defect_dict_wuhu_v1';
+  // Copy old settings once; retain the old keys so an older installation can still open them.
+  [['xunjian_defect_dict_wuhu_v1','xunjian_defect_dict_v2'],['xunjian_hidden_defects_wuhu_v1','xunjian_hidden_defects_v2'],['xunjian_critical_defects_wuhu_v1','xunjian_critical_defects_v2']].forEach(function(keys){
+    try{if(localStorage.getItem(keys[1])===null&&localStorage.getItem(keys[0])!==null)localStorage.setItem(keys[1],localStorage.getItem(keys[0]));}catch(e){console.warn('旧版模板设置迁移失败',e);}
+  });
+  var KEY_DEFECT_DICT = 'xunjian_defect_dict_v2';
   var KEY_ADJACENCY = 'xunjian_custom_adjacency_v7';
   var KEY_OUTPUT_NAME = 'xunjian_output_name';
   var KEY_INPUT_NAME = 'xunjian_input_dir_name';
-  var KEY_HIDDEN = 'xunjian_hidden_defects_wuhu_v1';
+  var KEY_HIDDEN = 'xunjian_hidden_defects_v2';
   var KEY_LEFT_WIDTH = 'xunjian_left_width';
   var KEY_RIGHT_WIDTH = 'xunjian_right_width';
   var KEY_STROKE = 'xunjian_stroke_width';
   var KEY_VIEWED = 'xunjian_viewed_photos_v3';
   var KEY_CANDIDATE_POOL = 'xunjian_candidate_pool_v8';
   var LEGACY_KEY_CANDIDATE_POOL = 'xunjian_candidate_pool_v7';
-  var KEY_CRITICAL_DEFECTS = 'xunjian_critical_defects_wuhu_v1';
+  var KEY_CRITICAL_DEFECTS = 'xunjian_critical_defects_v2';
   var KEY_NAV_PREV_KEY = 'xunjian_nav_prev_key';
   var KEY_NAV_NEXT_KEY = 'xunjian_nav_next_key';
   var KEY_NAV_SAVE_KEY = 'xunjian_nav_save_key';
@@ -39,6 +43,8 @@
   var lastInputHandle = null;
   var lastOutputHandle = null;
   var savedInputName = '';
+  var namingLoaded=NamingRules.load(localStorage),namingStore=namingLoaded.store;
+  function namingProfile(){return namingStore.profiles.find(function(p){return p.id===namingStore.activeId;});}
 
   function openDirDB() {
     return new Promise(function (resolve) {
@@ -97,8 +103,8 @@
     }
   }
 
-  // The JSON configuration is the sole source of the Wuhu rules.
-  var CRITICAL_DEFECTS = WuhuRules.filter(function(r){return r.severity==='危急';}).map(WuhuCore.tag);
+  // The JSON configuration is the sole source of the default rules.
+  var CRITICAL_DEFECTS = DefaultRules.filter(function(r){return r.severity==='危急';}).map(InspectionCore.tag);
 
   var CRITICAL_DEFECT_SET = new Set(CRITICAL_DEFECTS);
 
@@ -123,7 +129,7 @@
   }
   var activeRuleCache62,activeRuleVersion62=-1;
   function currentRule62(text){
-    if(activeRuleVersion62!==sideDictVersion){activeRuleCache62=WuhuCore.templateRules(defectDict,criticalDefects,WuhuRules);activeRuleVersion62=sideDictVersion;}
+    if(activeRuleVersion62!==sideDictVersion){activeRuleCache62=InspectionCore.templateRules(defectDict,criticalDefects,DefaultRules);activeRuleVersion62=sideDictVersion;}
     return activeRuleCache62.get(text)||null;
   }
 
@@ -144,7 +150,7 @@
     updateHud();
   }
 
-  var DEFAULT_DEFECT_DICT = WuhuCore.dictionary(WuhuRules);
+  var DEFAULT_DEFECT_DICT = InspectionCore.dictionary(DefaultRules);
 
   // 默认电力设备部件相近关联推荐图谱 (Adjacent / Related Equipment on Pole)
   var DEFAULT_LOCATION_ADJACENCY = {
@@ -591,11 +597,11 @@
 
 
   function sourceLocation62(relPath){
-    return WuhuCore.parseLocation(relPath,lastInputHandle?.sourcePath||lastInputHandle?.name||savedInputName);
+    return NamingRules.parseLocation(namingProfile(),relPath,lastInputHandle?.sourcePath||lastInputHandle?.name||savedInputName);
   }
   function _rawParseFilePrefixAndLocation(filename,relPath){
     var location=sourceLocation62(relPath||filename),pole=location.pole||'待确认杆号';
-    return {prefix:location.valid?location.line+'-'+location.branch:'待确认线路',tower:pole,towerNum:Number(pole.match(/\d+/)?.[0]||999999),loc:String(filename||'').replace(/\.[^.]+$/,''),branch:location.branch,line:location.line};
+    return {prefix:location.valid?[location.line,location.branch].filter(Boolean).join('-'):'待确认线路',tower:pole,towerNum:Number(pole.match(/\d+/)?.[0]||999999),loc:String(filename||'').replace(/\.[^.]+$/,''),branch:location.branch,line:location.line};
   }
 
 
@@ -771,7 +777,7 @@
   }
 
   function isInfraredPhotoName(name) {
-    return /T$/.test(String(name || '').replace(/\.[^.]+$/, ''));
+    return NamingRules.isInfrared(namingProfile(),name);
   }
 
   function computeVisibleDataset(entries, dirs) {
@@ -899,7 +905,7 @@
     // 彻底过滤掉任何属于「缺陷圈示图」或「缺陷原图」目录的图片文件，确保列表全为真正独立的待检原图
     entries = entries.filter(function (e) {
       var p = (e.relPath || e.name || '');
-      return !p.replace(/\\/g,'/').split('/').some(function(v){return WuhuCore.OUTPUT_DIRS.concat(WuhuCore.LEGACY_DIRS).includes(v);});
+      return !p.replace(/\\/g,'/').split('/').some(function(v){return InspectionCore.OUTPUT_DIRS.concat(InspectionCore.LEGACY_DIRS).includes(v);});
     });
 
     if (!state.discoveredDirs || state.discoveredDirs.length === 0) {
@@ -1293,13 +1299,13 @@
     if (!state.files || state.files.length === 0) return false;
     var hasArtifacts = state.files.some(function (f) {
       var p = (f.relPath || f.name || '');
-      return p.split('/').some(function(v){return WuhuCore.OUTPUT_DIRS.concat(WuhuCore.LEGACY_DIRS).includes(v);});
+      return p.split('/').some(function(v){return InspectionCore.OUTPUT_DIRS.concat(InspectionCore.LEGACY_DIRS).includes(v);});
     });
     if (!hasArtifacts) return false;
 
     state.files = state.files.filter(function (f) {
       var p = (f.relPath || f.name || '');
-      return !p.split('/').some(function(v){return WuhuCore.OUTPUT_DIRS.concat(WuhuCore.LEGACY_DIRS).includes(v);});
+      return !p.split('/').some(function(v){return InspectionCore.OUTPUT_DIRS.concat(InspectionCore.LEGACY_DIRS).includes(v);});
     });
     state.byName = new Map();
     state.indexByName = new Map();
@@ -2277,9 +2283,11 @@
   function newNamePreview(photoId48){
     var id=photoId48||curName();if(!id)return {base:'',ext:'.jpg',appended:[],full:''};
     var m=getMeta(id),location=locationFor62(id),rule=currentRule62(m.appended[0]);
+    var profile=namingProfile(),original=state.byName.get(id)?.name||'';
     var base=[location.line||'[待确认线路]',location.branch||'[待确认主支线]',location.pole||'[待确认杆号]'].join('-');
-    var full=base+(rule?'-'+[rule.component,rule.description,rule.severity].join('-'):'')+'.jpg';
-    return {base:base,ext:'.jpg',appended:m.appended.slice(),full:full,location:Object.assign({},location),rule:rule};
+    var full=NamingRules.format(profile,location,rule,original,true);
+    return {base:base,ext:'.jpg',appended:m.appended.slice(),full:full,location:Object.assign({},location),rule:rule,profile:NamingRules.clone(profile),original:original,
+      custom:profile.template!=='{线路}-{主支线}-{杆号}-{部件}-{缺陷}-{等级}'};
   }
 
 
@@ -2332,7 +2340,7 @@
     sideDictVersion++;
   }
   function loadDefectDict(){
-    try{var raw=localStorage.getItem(KEY_DEFECT_DICT);if(raw!==null)defectDict=WuhuCore.templateDictionary(JSON.parse(raw));}
+    try{var raw=localStorage.getItem(KEY_DEFECT_DICT);if(raw!==null)defectDict=InspectionCore.templateDictionary(JSON.parse(raw));}
     catch(e){console.warn('缺陷模板读取失败',e);toast('已保存模板无效，暂使用默认分类：'+e.message,6000);}
     sideDictVersion++;
   }
@@ -2405,11 +2413,12 @@
     }
 
     isAnyCritical = effectiveCritical(name);
-    var critBadgeHtml = false ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(220,38,38,0.15);color:#dc2626;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid rgba(220,38,38,0.35);margin-left:6px" title="依据本图人工判定或标签默认；芜湖规则等级进入文件名，成果保存到大图、小图">⚠️ 本图判为危急（保存到大小图）</span>' : '';
+    var critBadgeHtml = false ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(220,38,38,0.15);color:#dc2626;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid rgba(220,38,38,0.35);margin-left:6px" title="依据本图人工判定或标签默认；当前规则等级进入文件名，成果保存到大图、小图">⚠️ 本图判为危急（保存到大小图）</span>' : '';
 
     var criticalSavedBadgeHtml = (state.criticalFiles && state.criticalFiles.has(name)) ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(31,122,60,0.15);color:var(--ok);font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid rgba(31,122,60,0.35);margin-left:6px" title="旧版危急成果仍保留，可在成果管理中查看">✓ 已存危急缺陷</span>' : '';
 
     var disp = '<span class="preview-base" title="' + esc(pv.base) + '">' + esc(pv.base) + '</span>' + (tagsHtml || '') + '<span class="preview-ext">' + esc(pv.ext) + '</span>' + critBadgeHtml + criticalSavedBadgeHtml;
+    if(pv.custom)disp='<span class="preview-base" title="'+esc(pv.full)+'">'+esc(pv.full)+'</span><span class="naming-tags">'+tagsHtml+'</span>'+critBadgeHtml+criticalSavedBadgeHtml;
     if (previewEl) previewEl.innerHTML = disp;
 
     var q = (searchInput && searchInput.value || '').trim().toLowerCase();
@@ -2456,7 +2465,7 @@
     var html = '';
     // 缺陷分类区头部：直接集成「修改推荐规则」与「新建分类」
     html += '<div class="sec-title">';
-    html += '  <span title="等级来自芜湖配置；同一缺陷的不同等级分别选择">缺陷分类 <span style="font-size:10px;color:var(--muted);font-weight:400">（一张照片选择一条）</span></span>';
+    html += '  <span title="等级来自当前模板；同一缺陷的不同等级分别选择">缺陷分类 <span style="font-size:10px;color:var(--muted);font-weight:400">（一张照片选择一条）</span></span>';
     html += '  <div style="display:flex;align-items:center;gap:4px">';
     html += '    <button id="btnSideConfigRec" class="mini-tool-btn" type="button" title="进入推荐规则与分类管理二级界面" style="color:var(--accent);font-weight:600;height:22px">修改推荐规则</button>';
     html += '    <button id="btnSideAddCat" class="mini-tool-btn" type="button" title="新建缺陷分类" style="height:22px">新建分类</button>';
@@ -2625,7 +2634,7 @@
         pendingImportData = {
           fileName: file.name,
           exportTime: data.exportTime || '未知',
-          defectDict: WuhuCore.templateDictionary(data.defectDict || {}),
+          defectDict: InspectionCore.templateDictionary(data.defectDict || {}),
           locationAdjacency: data.locationAdjacency || {},
           candidatePool: Array.isArray(data.candidatePool) ? data.candidatePool : null,
           criticalDefects: Array.isArray(data.criticalDefects) ? data.criticalDefects : null
@@ -2659,7 +2668,7 @@
 
   btnDoOverwriteImport.addEventListener('click', function () {
     if (!pendingImportData) return;
-    defectDict = WuhuCore.templateDictionary(pendingImportData.defectDict);
+    defectDict = InspectionCore.templateDictionary(pendingImportData.defectDict);
     hiddenDefects={};saveHidden();
     locationAdjacency = JSON.parse(JSON.stringify(pendingImportData.locationAdjacency));
     if (Array.isArray(pendingImportData.criticalDefects)) {
@@ -4872,7 +4881,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
   var projectId = '', photoPaths = {}, ioBusy = false, reviewData = {}, savingPhoto46=null;
   var INDEX_FILE = '.xunjian-output-v1.json';
   var DIR_BOX = '大图', DIR_ORIG = '小图', DIR_RAW = '原图', DIR_CRIT = '危急缺陷';
-  var OUTPUT_SCAN_DIRS = WuhuCore.OUTPUT_DIRS.concat(WuhuCore.LEGACY_DIRS);
+  var OUTPUT_SCAN_DIRS = InspectionCore.OUTPUT_DIRS.concat(InspectionCore.LEGACY_DIRS);
   function uid() { return crypto.randomUUID(); }
   function displayName(id) { var f = state.byName.get(id); return f ? f.name : String(id || ''); }
   function readLocal(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; } }
@@ -5273,7 +5282,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
   function makeArtifact(f,dir,kind,blob,tag,frozenName46){
     var nv=frozenName46||newNamePreview(f.id);
     if(!nv.rule)throw new Error('请选择当前模板中的完整缺陷规则');
-    return {photoId:f.id,projectId:projectId,relPath:f.relPath,dir:dir,kind:kind,path:WuhuCore.filename(nv.location,nv.rule),tag:tag,blob:blob};
+    return {photoId:f.id,projectId:projectId,relPath:f.relPath,dir:dir,kind:kind,path:NamingRules.validFilename(nv.full),tag:tag,blob:blob};
   }
 
 
@@ -5364,12 +5373,13 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
       var m=getMeta(id);newNamePreview(id);
       if(!currentRule62(m.appended[0])||m.appended.length!==1)throw new Error('请选择当前模板中的一条完整缺陷规则');
       var crop62=currentCrop62();if(!crop62)throw new Error('请先绘制至少一个有效红框，再保存缺陷大小图');
-      WuhuCore.filename(locationFor62(id),currentRule62(m.appended[0]));
+      var outputName=newNamePreview(id);
+      outputName.full=NamingRules.format(outputName.profile,outputName.location,outputName.rule,outputName.original);
       var clean62=f.file||await f.handle.getFile(),header62=new Uint8Array(await clean62.slice(0,3).arrayBuffer());
       if(header62[0]!==255||header62[1]!==216||header62[2]!==255)throw new Error('原图必须是 JPG/JPEG，才能不重新编码并保存三份同名 JPG。其他格式仍可浏览。');
       return {id:id,file:f,name:f.name,project:projectId,root:output.mainHandle,meta:m,manual:false,locationManual:!!m.location62,crop:crop62,cropOptions:Object.assign({},m.crop62),natural:Object.assign({},state.natural),
         boxes:m.boxes.map(function(b){return Object.assign({},b);}),tag:m.appended.join(''),secondary:!!m.isSecondaryEdit,
-        outputName:Object.assign({},newNamePreview(id)),critical:effectiveCritical(id),stroke:strokeWidth,mime:f.mime,clean:clean62};
+        outputName:outputName,critical:effectiveCritical(id),stroke:strokeWidth,mime:f.mime,clean:clean62};
     },true);
     return snapshot?SaveQueue48.enqueue(snapshot):false;
   }
@@ -5596,7 +5606,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
       return outcome;
     });
   }
-  async function classifyDefectsIntoInsulationFolders(){toast('芜湖成果采用大图、小图平铺保存，不建立分类子目录；旧成果保持原样',6500);}
+  async function classifyDefectsIntoInsulationFolders(){toast('成果采用大图、小图平铺保存，不建立分类子目录；旧成果保持原样',6500);}
   async function cleanOutputNames42(){return organizeOutputs42('clean');}
 
   // Decode at full resolution; retain a bounded working set and deduplicate in-flight reads.
@@ -6470,7 +6480,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
       return {changed:changed,photos:state.files.length};
     });
   }
-  // Wuhu paired export: decode the source once, encode each JPG once, never export UI canvases.
+  // Paired export: decode the source once, encode each JPG once, never export UI canvases.
   function pairWorker62(){
     self.onmessage=async function(event){
       var d=event.data,bmp=null,cv=null;
@@ -6521,7 +6531,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
   var smallFrame62=0;
   function currentCrop62(){
     var id=curName();if(!id||!state.natural.w||!currentImage())return null;
-    var m=getMeta(id);if(m.crop62&&Number.isInteger(m.crop62.target)&&m.crop62.target>=m.boxes.length)m.crop62.target=null;return WuhuCore.crop(m.boxes,state.natural.w,state.natural.h,m.crop62||{},strokeWidth);
+    var m=getMeta(id);if(m.crop62&&Number.isInteger(m.crop62.target)&&m.crop62.target>=m.boxes.length)m.crop62.target=null;return InspectionCore.crop(m.boxes,state.natural.w,state.natural.h,m.crop62||{},strokeWidth);
   }
   function scheduleSmallPreview62(){
     if(smallFrame62)return;
@@ -6540,7 +6550,7 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
     if(id){
       var location=locationFor62(id);
       [['locationLine','line'],['locationBranch','branch'],['locationPole','pole']].forEach(function(pair){var el=$(pair[0]);if(document.activeElement!==el)el.value=location[pair[1]]||'';el.disabled=editLocked48();});
-      var incomplete=!location.line||!location.branch||!location.pole;
+      var incomplete=!NamingRules.locationComplete(namingProfile(),location);
       $('locationWarning').textContent=incomplete?'需手动确认':'';
       if(incomplete)$('locationEditor').open=true;
     }
@@ -6565,7 +6575,28 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
   });
   $('locationAuto').addEventListener('click',function(){if(!curName()||editLocked48())return;delete getMeta(curName()).location62;getMeta(curName()).saved=false;renderSide();updateHud();});
 
+  async function applyNamingStore(store){
+    var next=NamingRules.validateStore(store);
+    return desktopExclusive52(async function(){
+      await saveDrafts50();
+      var oldId=curName(),oldIndex=state.index;
+      // A failed storage write leaves the current configuration and dataset untouched.
+      localStorage.setItem(NamingRules.KEY,JSON.stringify(next));namingStore=next;
+      parsedFileCache.clear();directoryCache43=new WeakMap();directorySnapshot43=null;
+      await sortPhotos48(allInputFiles);
+      var active=computeVisibleDataset(allInputFiles,allDiscoveredDirs);
+      setActiveDataset(active.files,active.dirs);
+      state.index=state.indexByName.has(oldId)?state.indexByName.get(oldId):(active.files.length?Math.min(Math.max(oldIndex,0),active.files.length-1):-1);
+      FastIndex.invalidate();VirtualTree48.invalidate();lastRenderedSideLoc=null;
+      renderPathTree(false);await repaintCurrent52(false,oldId!==curName());
+      window.dispatchEvent(new CustomEvent('xunjian-naming-applied'));
+      toast('命名方案已应用；已有成果名称保持不变');
+      return NamingRules.clone(namingStore);
+    });
+  }
+
   window.XunjianDesktop={
+    naming:{get:function(){return NamingRules.clone(namingStore);},apply:applyNamingStore,sample:function(){var f=state.files[state.index];return {path:f?.relPath||'1/DJI_20260831055527_0001_V_bhifcfgadfbgab.JPG',root:lastInputHandle?.sourcePath||lastInputHandle?.name||savedInputName||'110kV1258多阳一线（文杰）',rule:curName()?currentRule62(getMeta(curName()).appended[0]):null,location:curName()?getMeta(curName()).location62||null:null};}},
     roots:roots52,
     currentId:curName,
     busy:workspaceBusy52,
@@ -6588,4 +6619,5 @@ else if (((e.key.toLowerCase() === customSaveKey) && !isInput && !hasActiveModal
       return {ok:true};
     }
   };
+  if(namingLoaded.error)setTimeout(function(){toast(namingLoaded.error,10000);},1200);
 })();

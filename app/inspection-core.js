@@ -1,7 +1,7 @@
 /* Shared by the existing renderer and Node tests. Coordinates are original image pixels. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.WuhuCore = factory();
+  else root.InspectionCore = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   const OUTPUT_DIRS = ['大图', '小图', '原图'];

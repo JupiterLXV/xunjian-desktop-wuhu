@@ -6,7 +6,7 @@ protocol.registerSchemesAsPrivileged([{scheme:'xunjian-file',privileges:{standar
 // Keep the previous profile and explicit --user-data-dir / test overrides when renaming the application.
 app.setName('巡检缺陷工具');
 const previousUserData=app.getPath('userData');
-app.setName('巡检缺陷工具-芜湖');
+app.setName('巡检缺陷工具');
 require('node:fs').mkdirSync(previousUserData,{recursive:true});
 app.setPath('userData',previousUserData);
 app.setAppUserModelId('local.xunjian.desktop');
@@ -22,7 +22,7 @@ app.whenReady().then(async()=>{
  ipcMain.handle('desktop:request',async(event,op,args={})=>{try{if(event.sender!==win?.webContents||event.senderFrame!==win.webContents.mainFrame||event.senderFrame.url!==entry)throw Error('来源无效');let value;
  if(op==='pick'){let defaultPath;if(args.startIn)defaultPath=await service.locate(args.startIn).catch(()=>undefined);const result=await dialog.showOpenDialog(win,{title:args.id?.includes('output')?'选择输出总目录（包含大图、小图、原图）':'选择图片文件夹',defaultPath,properties:['openDirectory','createDirectory']});if(result.canceled)throw Object.assign(Error('已取消选择'),{name:'AbortError'});value=await service.grant(result.filePaths[0]);}
  else if(op==='reveal'){const p=await service.locate(args.h);if(args.h.kind==='directory'){const error=await shell.openPath(p);if(error)throw Error(error);}else shell.showItemInFolder(p);value=true;}
- else if(op==='defect-rules')value=JSON.parse(await fs.readFile(path.join(__dirname,'wuhu-rules.json'),'utf8'));
+ else if(op==='defect-rules')value=JSON.parse(await fs.readFile(path.join(__dirname,'default-rules.json'),'utf8'));
  else if(op==='diagnostics'){const result=await dialog.showSaveDialog(win,{title:'保存诊断信息',defaultPath:'巡检诊断.json',filters:[{name:'JSON',extensions:['json']}]});if(result.canceled)return {ok:true,value:false};const report={version:app.getVersion(),electron:process.versions.electron,platform:process.platform,arch:process.arch,time:new Date().toISOString(),details:args.details};await fs.writeFile(result.filePath,JSON.stringify(report,null,2));value=true;}
  else value=await service.call(op,args);
  return {ok:true,value};}catch(e){return {ok:false,error:normalizeError(e)};}});
@@ -32,7 +32,7 @@ app.whenReady().then(async()=>{
  // Decode the original PNG explicitly instead of relying on Windows ICO path resolution.
  const windowIcon=nativeImage.createFromBuffer(await fs.readFile(path.join(__dirname,'icon.png')));
  if(windowIcon.isEmpty())throw Error('原版窗口图标读取失败');
- win=new BrowserWindow({...bounds,minWidth:1000,minHeight:680,show:false,backgroundColor:'#f7f7f6',title:'巡检缺陷工具-芜湖',icon:windowIcon,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}});
+ win=new BrowserWindow({...bounds,minWidth:1000,minHeight:680,show:false,backgroundColor:'#f7f7f6',title:'巡检缺陷工具',icon:windowIcon,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}});
  win.setIcon(windowIcon);
  // Use the process AppUserModelID and normal executable/shortcut icon resolution; no window-level relaunch overrides.
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(e,url)=>{if(url!==entry)e.preventDefault();});
@@ -48,7 +48,7 @@ app.whenReady().then(async()=>{
  {label:'文件',submenu:[{label:'打开图片文件夹…',accelerator:'CmdOrCtrl+O',click:action('open')},{label:'选择输出文件夹…',accelerator:'CmdOrCtrl+Shift+O',click:action('output')},{label:'在资源管理器中显示当前图片',accelerator:'CmdOrCtrl+Shift+E',click:action('reveal')},{type:'separator'},{label:'退出',accelerator:'Alt+F4',click:()=>win.close()}]},
  {label:'编辑',submenu:[{role:'undo',label:'撤销文字输入'},{role:'redo',label:'重做文字输入'},{type:'separator'},{role:'cut',label:'剪切'},{role:'copy',label:'复制'},{role:'paste',label:'粘贴'},{role:'selectAll',label:'全选'}]},
  {label:'视图',submenu:[{label:'搜索目录',accelerator:'CmdOrCtrl+F',click:action('search')},{label:'刷新目录',accelerator:'F5',click:action('refresh')},{label:'成果回收站',click:action('trash')},{label:'操作记录',click:action('history')},{label:'设置',accelerator:'CmdOrCtrl+,',click:action('settings')},{type:'separator'},{role:'zoomIn',label:'放大界面'},{role:'zoomOut',label:'缩小界面'},{role:'resetZoom',label:'恢复界面大小'},{role:'togglefullscreen',label:'全屏'}]},
- {label:'帮助',submenu:[{label:'使用说明',click:action('help')},{label:'导出诊断信息…',click:action('diagnostics')},{label:'关于',click:()=>dialog.showMessageBox(win,{type:'info',title:'巡检缺陷工具-芜湖',message:'巡检缺陷工具-芜湖',detail:'Windows 桌面版\n本地处理 · 原生目录 · 安全写入\n支持 Windows 10 / 11（64 位）'})}]}
+ {label:'帮助',submenu:[{label:'使用说明',click:action('help')},{label:'导出诊断信息…',click:action('diagnostics')},{label:'关于',click:()=>dialog.showMessageBox(win,{type:'info',title:'巡检缺陷工具',message:'巡检缺陷工具',detail:'Windows 桌面版\n本地处理 · 原生目录 · 安全写入\n支持 Windows 10 / 11（64 位）'})}]}
  ]));
  win.once('ready-to-show',()=>{if(saved.maximized)win.maximize();win.show();});await win.loadURL(entry);
 }).catch(async e=>{await dialog.showMessageBox({type:'error',message:'启动失败',detail:e.message});app.quit();});

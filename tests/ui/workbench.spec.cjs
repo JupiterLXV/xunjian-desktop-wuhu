@@ -1,7 +1,7 @@
 const {test,expect,_electron}=require('@playwright/test');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),jpeg=require('jpeg-js');
 const args=process.platform==='linux'?['--no-sandbox','--ozone-platform=headless','--disable-gpu']:[];
-const appName='巡检缺陷工具-芜湖';
+const appName='巡检缺陷工具';
 test('workbench: removed tools have no UI/menu/IPC entry, toolbar folds without hiding panels and persists across restart',async()=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'xj-workbench46-'));let app,page;const errors=[];
  async function start(){app=await _electron.launch({args:[...args,'tests/fixture/production-main.cjs'],env:{...process.env,XUNJIAN_TEST_DIR:dir}});page=await app.firstWindow();page.on('pageerror',err=>errors.push(err.message));await page.setViewportSize({width:1440,height:960});await page.waitForFunction(()=>!!window.XunjianDesktop&&!!document.getElementById('desktopSyncStatus'));if(await page.locator('#noticeClose').isVisible())await page.locator('#noticeClose').click();}

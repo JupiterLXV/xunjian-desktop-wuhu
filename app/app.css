@@ -42,3 +42,17 @@
 #toolbarShell46.is-collapsed { align-items:center; }
 #toolbarShell46.is-collapsed .toolbar-toggle46 { margin-top:0;align-self:center; }
 #toolbarShell46 > .work-progress48 { grid-column:1/-1;display:block;width:100%;margin:0; }
+/* Naming settings inherit the existing theme variables and stay inside Settings. */
+.naming-settings .naming-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:12px}
+.naming-settings input:not([type=checkbox]),.naming-settings select,.naming-settings textarea{box-sizing:border-box;min-width:0;max-width:100%;padding:7px 9px;border:1px solid var(--panel-border);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+.naming-settings .naming-row>input{flex:1 1 95px;width:110px}.naming-settings .naming-row>select{flex:1 1 130px}
+.naming-settings input[type=number]{width:58px;flex:0 0 58px}
+.naming-settings input:disabled{opacity:.45}.naming-settings .naming-label{display:block;margin:12px 0 7px;font-size:12px}
+.naming-settings .naming-template,.naming-settings textarea{display:block;width:100%}
+.naming-field{margin:10px 0;padding:0 10px 10px;border:1px solid var(--panel-border);border-radius:8px}
+.naming-settings details{font-size:12px}.naming-settings summary{cursor:pointer;color:var(--muted);line-height:1.8}
+.naming-extraction{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-top:9px}.naming-extraction label{display:flex;align-items:center;gap:8px;min-width:0}.naming-extraction input:not([type=checkbox]){width:100%;flex:1;min-width:0}
+.naming-settings .naming-tokens{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.naming-settings .naming-tokens .btn{min-height:26px!important;padding:2px 7px!important}
+.naming-preview-settings{margin:12px 0}.naming-preview{border:1px solid var(--panel-border);background:var(--bg);border-radius:8px;padding:10px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.naming-preview p{margin:0 0 6px;color:var(--muted)}.naming-error{color:var(--danger,#dc2626)!important}.naming-tags{display:block;margin-top:5px}
+@media(max-width:600px){.naming-extraction{grid-template-columns:1fr}}
