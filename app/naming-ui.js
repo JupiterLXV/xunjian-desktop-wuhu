@@ -9,7 +9,7 @@
     <div class="naming-row"><label for="namingName">方案名称</label><input id="namingName" maxlength="80"><label for="namingInputMode">识别方式</label><select id="namingInputMode"><option value="legacy">旧版三级目录校验</option><option value="mapped">按下方字段读取</option></select></div>
     <p class="settings-help">层级从照片所在文件夹向上计数：第 1 层是照片文件夹，第 2 层是它的父文件夹。也可从原文件名分段读取或填写固定内容。</p>
     <div id="namingFields" class="naming-fields"></div>
-    <div class="naming-row"><label for="namingPolePrefix">杆号前缀</label><input id="namingPolePrefix" maxlength="20" placeholder="不添加"><label for="namingPolePadding">杆号补零</label><select id="namingPolePadding"><option value="0">保留原样</option>${[2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n} 位</option>`).join('')}</select></div>
+    <div class="naming-row"><label for="namingPolePrefix">杆号前缀</label><input id="namingPolePrefix" maxlength="20" placeholder="不添加"><label for="namingPolePadding">杆号补零</label><select id="namingPolePadding"><option value="0">保留原样</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n} 位</option>`).join('')}</select></div>
     <div class="naming-row"><label for="namingInfrared">红外图识别</label><select id="namingInfrared"><option value="trailing">旧版：文件名末尾 T</option><option value="marker">相机标记：_T 或 _T_附加字符</option><option value="none">不按名称区分</option></select></div>
     <p class="settings-help">与原有“跳过红外”开关配合；可见光照片 _V_ 后有附加字符也可使用。加号杆号按文字保留，补零不会删除 +1、+2。</p>
     <label class="naming-label" for="namingTemplate">成果文件名格式（自动添加 .jpg）</label><input id="namingTemplate" maxlength="240" class="naming-template" spellcheck="false">
