@@ -54,6 +54,8 @@ npm test
 npm run dist:win
 ```
 
+受限 Linux 执行器若禁止 Unix socket，可用 `XUNJIAN_TEST_NO_SINGLE_INSTANCE=1` 运行测试宿主；该变量只用于 `tests/fixture/production-main.cjs`，不影响打包程序。Windows Actions 不设置此豁免，并执行原生安装和升级测试。
+
 - `app/main.cjs`、`preload.cjs`：Electron 入口和隔离 IPC。
 - `app/renderer.js`、`index.html`：恢复的原界面和浏览/编辑算法。
 - `app/inspection-core.js`、`default-rules.json`、`app.css`、`boot.js`：本次规则、目录命名、裁剪和预览接入。
@@ -90,3 +92,5 @@ Linux 交叉构建：`npm run dist:win:linux`。当前受限环境无法运行 W
 50.4.5：支持 `#088+1`、`#088+2`、`88+1` 等加号杆号目录，原样保留加号与前导零；每个杆号独立显示、统计和保存。见 [验证说明](docs/50.4.5-validation.md)。
 
 50.4.6：移除顶部上一张/下一张按钮、报告导出、更多工具及其重复入口和专注查看。顶部工具栏可折叠并记住状态，折叠时杆塔进度条继续显示；保留键盘与鼠标翻图。应用、窗口、安装器和快捷方式统一命名为“巡检缺陷工具-芜湖”，继续使用原配置目录。[验证说明](docs/50.4.6-validation.md)。
+
+50.5.0：设置新增可保存、复制、切换和备份的输入与成果命名方案；应用及安装包去掉地区后缀。完整结果见 [验证说明](docs/50.5.0-validation.md)。
