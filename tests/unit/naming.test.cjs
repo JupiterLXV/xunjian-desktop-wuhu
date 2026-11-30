@@ -17,6 +17,7 @@ test('naming: bare numbered poles, inserted poles, selected subdirectories and U
   assert.equal(N.format(p,expected,rule,name),line+'-'+pole+'-自定义部件-新增缺陷-严重.jpg');
  }
  assert.equal(N.isInfrared(p,'DJI_0001_T_hash.JPG'),true);assert.equal(N.isInfrared(p,'DJI_0001_V_hash.JPG'),false);
+  assert.equal(N.isInfrared(p,'DJI_0001_V_hash_T_notes.JPG'),false);assert.equal(N.isInfrared(p,'DJI_0001_T_hash_V_notes.JPG'),true);
  p.fields.line.stripRemark=true;p.pole={prefix:'#',padding:3};
  assert.deepEqual(N.parseLocation(p,'88+2/DJI_V.jpg','E:/'+line),{line:'110kV1258多阳一线',branch:'',pole:'#088+2',valid:true});
 });

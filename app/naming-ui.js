@@ -69,7 +69,7 @@
   $('namingProfile').addEventListener('change',()=>{capture();editing=$('namingProfile').value;render();status('已切换编辑方案，点击“保存并应用方案”后生效。');});
   $('namingClone').addEventListener('click',()=>{
     if(draft.profiles.length>=20){status('最多保存 20 个方案，请先删除不再使用的方案。',true);return;}
-    capture();const p=N.clone(profile());p.id='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);p.name=p.name.slice(0,72)+' 副本';draft.profiles.push(p);editing=p.id;render();$('namingName').focus();$('namingName').select();status('新方案待保存，可先修改名称和格式。');
+    const p=read();p.id='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);p.name=p.name.slice(0,72)+' 副本';draft.profiles.push(p);editing=p.id;render();$('namingName').focus();$('namingName').select();status('新方案待保存，可先修改名称和格式；原方案保持不变。');
   });
   $('namingDelete').addEventListener('click',()=>{if(draft.profiles.length<2)return;draft.profiles=draft.profiles.filter(p=>p.id!==editing);editing=draft.profiles[0].id;draft.activeId=editing;render();status('删除待保存；点击“保存并应用方案”后生效。');});
   $('namingCurrent').addEventListener('click',sample);

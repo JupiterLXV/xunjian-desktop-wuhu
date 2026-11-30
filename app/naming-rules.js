@@ -88,6 +88,6 @@
     return preview?name:validFilename(name);
   }
   function locationComplete(profile,location){return tokens(profile.template).filter(k=>['line','branch','pole'].includes(k)).every(k=>!!location[k]);}
-  function isInfrared(profile,name){const stem=String(name||'').replace(/\.[^.]+$/,'');return profile.infrared==='none'?false:profile.infrared==='marker'?/(?:^|_)T(?:_|$)/i.test(stem):/T$/.test(stem);}
+  function isInfrared(profile,name){const stem=String(name||'').replace(/\.[^.]+$/,'');return profile.infrared==='none'?false:profile.infrared==='marker'?stem.match(/(?:^|_)([TV])(?:_|$)/i)?.[1].toUpperCase()==='T':/T$/.test(stem);}
   return {KEY,VERSION,names,clone,presets,defaults,validateProfile,validateStore,load,tokens,pathParts,parseLocation,format,locationComplete,validFilename,isInfrared};
 });
